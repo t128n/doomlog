@@ -15,7 +15,7 @@ There is no account and no server. What you save and follow stays in your browse
 - **Flick** up for the next card, down for the last one, and sideways to change tabs.
 - **Double-tap** a card to save it.
 - **Tap the open tab** to start over with cards you have not seen yet.
-- **Tap the person icon** to follow a GitHub owner such as `sveltejs` or a single repository such as `sveltejs/svelte`. Your saved cards are there too.
+- **Tap the person icon** to follow a GitHub owner such as `sveltejs` or a single repository such as `sveltejs/svelte`. Your saved cards and the settings are there too. In the settings you can update the app, install it, and forget which cards you have seen.
 
 To install the app, open it in Chrome and tap the person icon, then **Install**. In Safari, use **Share**, then **Add to Home Screen**.
 

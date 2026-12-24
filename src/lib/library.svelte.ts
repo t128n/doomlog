@@ -59,6 +59,8 @@ class Library {
     read("following", v.array(Follow)) ?? followedInTiles() ?? DEFAULTS,
   );
   readonly #shown = new Set(read("shown", v.array(v.string())));
+  /** How many cards are remembered as shown. */
+  shownCount = $state(this.#shown.size);
 
   isSaved(id: string): boolean {
     return this.saved.some((saved) => saved.id === id);
@@ -103,7 +105,15 @@ class Library {
   markShown(id: string): void {
     if (this.#shown.has(id)) return;
     this.#shown.add(id);
+    this.shownCount = this.#shown.size;
     write("shown", [...this.#shown].slice(-MEMORY));
+  }
+
+  /** Every card may come up again. */
+  forgetShown(): void {
+    this.#shown.clear();
+    this.shownCount = 0;
+    write("shown", []);
   }
 }
 

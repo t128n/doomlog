@@ -6,9 +6,22 @@
   import { reposOf } from "../lib/github.ts";
   import { library, parseFollow } from "../lib/library.svelte.ts";
   import { HttpError } from "../lib/load.ts";
-  import { install, takeOffer } from "../lib/pwa.svelte.ts";
+  import { checkForUpdate, install, takeOffer, update, type UpdateState } from "../lib/pwa.svelte.ts";
   import Avatar from "./Avatar.svelte";
   import Sheet from "./Sheet.svelte";
+
+  const updateLabels: Record<UpdateState, string> = {
+    idle: "Check for updates",
+    checking: "Checking",
+    current: "Up to date",
+    updating: "Updating",
+    failed: "Couldn’t check. Try again",
+  };
+
+  function forget(): void {
+    library.forgetShown();
+    refresh("all", "news", "releases");
+  }
 
   let input = $state("");
   let problem = $state("");
@@ -45,7 +58,7 @@
   }
 </script>
 
-<Sheet title="Following">
+<Sheet title="Following and settings">
   <form onsubmit={follow}>
     <input
       bind:value={input}
@@ -88,12 +101,37 @@
     </ul>
   {/if}
 
-  <footer>
+  <h3>Settings</h3>
+  <dl>
+    <div>
+      <dt>Version <span>{__APP__.version} ({__APP__.build})</span></dt>
+      <dd>
+        {#if update.canCheck}
+          <button
+            class="button quiet"
+            disabled={update.state === "checking" || update.state === "updating"}
+            onclick={checkForUpdate}
+          >
+            {updateLabels[update.state]}
+          </button>
+        {/if}
+      </dd>
+    </div>
     {#if install.offer}
-      <button class="button" onclick={takeOffer}>Install</button>
+      <div>
+        <dt>Home screen</dt>
+        <dd><button class="button quiet" onclick={takeOffer}>Install</button></dd>
+      </div>
     {/if}
-    <a href={__APP__.repo} target="_blank" rel="noreferrer">{__APP__.name} {__APP__.version} ({__APP__.build})</a>
-  </footer>
+    <div>
+      <dt>Seen cards <span>{library.shownCount.toLocaleString("en")}. Forgetting them shows them again.</span></dt>
+      <dd><button class="button quiet" disabled={library.shownCount === 0} onclick={forget}>Forget</button></dd>
+    </div>
+    <div>
+      <dt>Source</dt>
+      <dd><a href={__APP__.repo} target="_blank" rel="noreferrer">GitHub</a></dd>
+    </div>
+  </dl>
 </Sheet>
 
 <style>
@@ -181,16 +219,49 @@
     }
   }
 
-  footer {
-    display: grid;
+  dl {
+    margin: 0;
+  }
+
+  dl div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 1rem;
-    justify-items: start;
-    margin-top: 2rem;
+    min-height: 3.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  dt {
+    font-weight: 500;
+
+    span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.875rem;
+      font-weight: 400;
+    }
+  }
+
+  dd {
+    margin: 0;
 
     a {
+      text-decoration-color: var(--muted);
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  .quiet {
+    min-height: 2.25rem;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--text);
+    font-size: 0.875rem;
+    white-space: nowrap;
+
+    &:disabled {
       color: var(--muted);
-      font-size: 0.8125rem;
-      text-decoration: none;
     }
   }
 </style>
