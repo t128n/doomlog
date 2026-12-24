@@ -3,14 +3,14 @@
   import { fit } from "../lib/fit.ts";
   import { ago, unbroken } from "../lib/format.ts";
   import { taps } from "../lib/gestures.ts";
-  import { threadOf } from "../lib/hn.ts";
-  import { plain, preview } from "../lib/html.ts";
-  import { hostOf, linksOf, type Item } from "../lib/item.ts";
+  import { threadOf, type Comment } from "../lib/hn.ts";
+  import { plain, points } from "../lib/html.ts";
+  import { hostOf, linksOf, type Item, type Line } from "../lib/item.ts";
   import { library } from "../lib/library.svelte.ts";
   import { ui } from "../lib/ui.svelte.ts";
   import Avatar from "./Avatar.svelte";
+  import Caption from "./Caption.svelte";
   import Rail from "./Rail.svelte";
-  import Roll from "./Roll.svelte";
   import Version from "./Version.svelte";
 
   interface Props {
@@ -21,6 +21,15 @@
 
   /** Comments that play on the card. The rest wait in the sheet. */
   const PLAYED = 10;
+
+  function toLine(comment: Comment): Line {
+    return { by: comment.author, text: plain(comment.html, 320) };
+  }
+
+  /** What the author of a text post wrote. */
+  const own = $derived<Line[]>(
+    item.kind === "story" && item.text ? [{ by: item.author, text: plain(item.text, 320) }] : [],
+  );
 
   const links = $derived(linksOf(item));
   const paused = $derived(active && ui.paused);
@@ -38,40 +47,40 @@
 
 <div class={["card", item.kind]} {@attach touch}>
   <div class="layout">
-    {#if item.kind === "story"}
+    <div class="poster">
+      {#if item.kind === "story"}
+        <div class="frame">
+          <h2 {@attach fit({ from: 26, to: 220 })}>{unbroken(item.title)}</h2>
+        </div>
+      {:else}
+        <Version release={item} />
+      {/if}
+    </div>
+
+    <div class="about">
       <p class="from">
-        <span class="origin">{hostOf(links.open)}</span>
+        {#if item.kind === "release"}<Avatar name={item.repo} />{/if}
+        <span class="origin">{item.kind === "story" ? hostOf(links.open) : item.repo}</span>
         <time datetime={new Date(item.at).toISOString()}>{ago(item.at)}</time>
       </p>
-      <div class="frame">
-        <h2 {@attach fit({ from: 26, to: 220 })}>{unbroken(item.title)}</h2>
-      </div>
-      <Roll {active} {paused}>
-        {#if item.text}
-          <p><b>{item.author}</b> {plain(item.text, 1200)}</p>
-        {/if}
-        {#await threadOf(item.number) then thread}
-          {#each thread.slice(0, PLAYED) as comment (comment.id)}
-            <p><b>{comment.author}</b> {plain(comment.html, 600)}</p>
-          {/each}
+      {#if item.kind === "story"}
+        {#await threadOf(item.number)}
+          <Caption lines={own} {active} {paused} />
+        {:then thread}
+          <Caption lines={[...own, ...thread.slice(0, PLAYED).map(toLine)]} {active} {paused} />
+        {:catch}
+          <Caption lines={own} {active} {paused} />
         {/await}
-      </Roll>
-    {:else}
-      <p class="from">
-        <Avatar name={item.repo} />
-        <span class="origin">{item.repo}</span>
-        <time datetime={new Date(item.at).toISOString()}>{ago(item.at)}</time>
-      </p>
-      <Version release={item} />
-      <Roll {active} {paused}>
-        <div class="prose">{@html preview(item.notes)}</div>
-      </Roll>
-    {/if}
+      {:else}
+        <Caption lines={points(item.notes).map((text) => ({ by: null, text }))} {active} {paused} />
+      {/if}
+    </div>
+
     <Rail {item} {links} />
   </div>
 
   {#if paused}
-    <span class="paused"><Play size={28} fill="currentColor" strokeWidth={0} /></span>
+    <span class="paused"><Play size={72} fill="currentColor" strokeWidth={0} /></span>
   {/if}
   {#each bursts as { id, x, y } (id)}
     <span
@@ -102,43 +111,32 @@
     --ground: var(--release-ground);
   }
 
+  /* The headline fills the screen. Who, when and one comment sit bottom left, beside the rail. */
   .layout {
     display: grid;
-    grid-template: auto minmax(0, 1fr) minmax(0, 46dvh) / minmax(0, 1fr) 3rem;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) 3rem;
     column-gap: 1.25rem;
+    max-width: 40rem;
     height: 100%;
+    margin-inline: auto;
     padding: calc(var(--top) + 4rem) var(--side) calc(var(--bottom) + 1.25rem);
   }
 
-  .release .layout {
-    grid-template-rows: auto auto minmax(0, 1fr);
-  }
-
-  .from {
+  /* A story's frame stretches, so its headline can grow into it. A version centres itself. */
+  .poster {
     grid-column: 1 / -1;
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    gap: 0.5rem;
-    padding-bottom: 0.75rem;
-    font-weight: 500;
-    line-height: 1.5rem;
-  }
-
-  .origin {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  time {
-    margin-left: auto;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
+    min-height: 0;
+    padding-bottom: 1.5rem;
   }
 
   .frame {
-    grid-column: 1 / -1;
-    margin-bottom: 1.5rem;
+    align-self: stretch;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
     contain: size layout;
   }
 
@@ -150,16 +148,55 @@
     text-wrap: balance;
   }
 
+  .about {
+    align-self: end;
+  }
+
+  .from {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.375rem;
+    font-weight: 650;
+    line-height: 1.5rem;
+  }
+
+  .origin {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  time {
+    color: var(--muted);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A phone on its side has no room to stack: headline left, the rest right. */
+  @media (min-aspect-ratio: 1) and (max-height: 37.5rem) {
+    .layout {
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr) 3rem;
+      max-width: none;
+    }
+
+    .poster {
+      grid-column: 1;
+      padding-bottom: 0;
+    }
+  }
+
   .paused,
   .burst {
     position: absolute;
     pointer-events: none;
   }
 
-  /* Sits where the text fades out, so it covers no text. */
   .paused {
-    bottom: calc(var(--bottom) + 0.625rem);
-    left: calc(var(--side) - 0.375rem);
+    inset: 0;
+    display: grid;
+    place-items: center;
+    opacity: 0.4;
   }
 
   .burst {
@@ -184,24 +221,6 @@
     100% {
       opacity: 0;
       translate: -50% -120%;
-    }
-  }
-
-  /* Wide screens put the headline on the left and the comments on the right. */
-  @media (min-aspect-ratio: 1) {
-    .layout,
-    .release .layout {
-      grid-template: auto auto minmax(0, 1fr) / minmax(0, 7fr) minmax(0, 5fr) 3rem;
-      column-gap: 2.5rem;
-      padding-bottom: calc(var(--bottom) + 2rem);
-    }
-
-    .from {
-      grid-column: 1;
-    }
-
-    .frame {
-      grid-area: 2 / 1 / -1;
     }
   }
 </style>

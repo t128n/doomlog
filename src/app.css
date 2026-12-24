@@ -29,7 +29,7 @@
 
 @media (min-aspect-ratio: 1) {
   :root {
-    --side: max(1.25rem, 4vw, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    --side: max(1.25rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   }
 }
 

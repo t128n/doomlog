@@ -13,7 +13,7 @@ There is no account and no server. What you save and follow stays in your browse
 ## Use it
 
 - **Flick** up for the next card, down for the last one, and sideways to change tabs.
-- **Tap** a card to stop the comments or release notes that scroll by. Tap again to go on.
+- **Tap** a card to stop the comments or changes that play on it. Tap again to go on.
 - **Double-tap** a card to save it.
 - **Tap the open tab** to start over with cards you have not seen yet.
 - **Tap the person icon** to follow a GitHub owner such as `sveltejs` or a single repository such as `sveltejs/svelte`. Your saved cards are there too.
@@ -32,9 +32,9 @@ To install the app, open it in Chrome and tap the person icon, then **Install**.
 
 ## What is on a card
 
-A story shows its headline and its comments. The Hacker News API does not rank comments, so the one with the most replies comes first.
+A story shows its headline and, bottom left, one comment at a time. The Hacker News API does not rank comments, so the one with the most replies comes first.
 
-A release shows its version and its notes. The digits that changed since the previous release are white, and the rest are grey. Drafts and prereleases are left out. A repository shows at most one release a day, the one with the longest notes.
+A release shows its version and one change at a time. The digits that changed since the previous release are white, and the rest are grey. Drafts and prereleases are left out. A repository shows at most one release a day, the one with the longest notes.
 
 ## Where the data comes from
 
@@ -69,7 +69,7 @@ src/
   components/
     FeedView.svelte        the snapping column, which mounts three cards at a time
     Card.svelte            one story or release
-    Roll.svelte            the text that scrolls by, and the orange bar
+    Caption.svelte         one comment or change at a time, and the orange bar
     Version.svelte         the version number of a release
     Rail.svelte            open, votes or stars, comments or notes, save, share
     Tail.svelte            loading, failure and the end of the feed

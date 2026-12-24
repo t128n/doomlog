@@ -19,17 +19,6 @@
 </div>
 
 <style>
-  .release {
-    grid-column: 1 / -1;
-    margin-bottom: 1rem;
-  }
-
-  @media (min-aspect-ratio: 1) {
-    .release {
-      grid-column: 1;
-    }
-  }
-
   /* Lines up the edges of the digits with the text below. Large type has visible side bearings. */
   h2 {
     margin-inline: -0.045em 0.055em;

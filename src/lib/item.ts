@@ -33,6 +33,12 @@ export interface Release {
 
 export type Item = Story | Release;
 
+/** One caption on a card: a comment with its author, or one change of a release. */
+export interface Line {
+  by: string | null;
+  text: string;
+}
+
 export interface Links {
   /** The article, or the release page. */
   open: string;

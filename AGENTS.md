@@ -26,6 +26,7 @@ jsdom has no layout. Check scrolling, text fitting and gestures in a real browse
 - A scroller stays snapped to its element when content is inserted before it. `FeedView.svelte` renders a new tail card for each page, or the feed would follow the tail and load forever.
 - `build.target` must stay at browsers that have `light-dark()`. With a lower target the CSS minifier rewrites it, and release cards lose their text on a light system theme.
 - The tab bar takes its colour from the card under it (`feed.top`). Do not go back to `mix-blend-mode`. WebKit does not blend it with the scrolling cards, so the tabs disappear on light ones.
+- A card reads top to bottom as headline, then source, then one comment. The headline and the version are grid items with `minmax(0, 1fr)` columns. Without that they grow past the screen and `fit` never sees an overflow.
 - A `Source` must not advance when it throws. The retry button calls it again.
 - A card counts as shown when the reader leaves it, not when it appears. A reload then returns to the card on screen.
 - GitHub allows 60 requests an hour per IP address. Do not add requests to `api.github.com`.

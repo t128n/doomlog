@@ -62,11 +62,26 @@ export function preview(html: string, limit = 3000): string {
     .replace(/ by @[\w-]+(\[bot\])? in\s*(?=<\/li>)/g, "");
 }
 
+function cut(text: string, limit: number): string {
+  if (text.length <= limit) return text;
+  return `${text.slice(0, limit).replace(/\s+\S*$/, "")}…`;
+}
+
+/** The single changes in release notes: its list items, or its paragraphs. */
+export function points(html: string, limit = 240): string[] {
+  const box = document.createElement("template");
+  box.innerHTML = preview(html);
+  return [...box.content.querySelectorAll("li, p")]
+    .filter((node) => !node.querySelector("li, p"))
+    .map((node) => node.textContent.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .slice(0, 12)
+    .map((text) => cut(text, limit));
+}
+
 /** Text with a line per paragraph, cut at a word. */
 export function plain(html: string, limit: number): string {
   const page = new DOMParser().parseFromString(html, "text/html").documentElement;
   for (const paragraph of page.querySelectorAll("p, pre")) paragraph.prepend("\n");
-  const text = page.textContent.trim();
-  if (text.length <= limit) return text;
-  return `${text.slice(0, limit).replace(/\s+\S*$/, "")}…`;
+  return cut(page.textContent.trim(), limit);
 }

@@ -84,12 +84,6 @@
     justify-items: center;
   }
 
-  @media (min-aspect-ratio: 1) {
-    .rail {
-      grid-area: 1 / 3 / -1;
-    }
-  }
-
   a,
   button {
     display: grid;

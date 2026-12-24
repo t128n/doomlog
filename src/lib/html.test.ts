@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { clean, plain, preview } from "./html.ts";
+import { clean, plain, points, preview } from "./html.ts";
 
 test("nothing that runs gets through", () => {
   const dirty = `<p onclick="x()">Hi<script>x()</script><img src="x" onerror="x()"><a href="javascript:x()">link</a><svg onload="x()"></svg><iframe src="https://e.com"></iframe></p>`;
@@ -44,4 +44,9 @@ test("the card stops after the limit, inside a list too", () => {
 test("comments become lines of text, cut at a word", () => {
   expect(plain("<p>Hello &amp; welcome<p>to <i>the</i> show", 100)).toBe("Hello & welcome\nto the show");
   expect(plain("<p>one two three", 9)).toBe("one two…");
+});
+
+test("release notes become single changes, without headings or references", () => {
+  const notes = `<h3>Fixes</h3><ul><li><p>fix: paths (<a href="https://g.com/1">#1</a>)</p></li><li>feat: <code>speed</code></li></ul><p>Thanks all</p>`;
+  expect(points(notes)).toEqual(["fix: paths", "feat: speed", "Thanks all"]);
 });

@@ -17,7 +17,9 @@ export function fit({ from, to }: { from: number; to: number }): Attachment<HTML
     function scale(): void {
       let low = from;
       let high = to;
-      text.style.overflowWrap = fits(low) ? "normal" : "anywhere";
+      // A word wider than the frame at the smallest size may break anywhere.
+      text.style.overflowWrap = "normal";
+      if (!fits(low)) text.style.overflowWrap = "anywhere";
       while (high - low > 0.5) {
         const middle = (low + high) / 2;
         if (fits(middle)) low = middle;

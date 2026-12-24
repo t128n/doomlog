@@ -148,7 +148,7 @@
     z-index: 1;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     height: 3.25rem;
     padding-inline: var(--side);
     color: var(--text);
@@ -164,6 +164,13 @@
     gap: 1.25rem;
   }
 
+  /* On the narrowest phones the centred tabs would run into the icon. */
+  @media (max-width: 22rem) {
+    header {
+      justify-content: start;
+    }
+  }
+
   header button {
     min-height: 2.75rem;
     font-weight: 600;
@@ -175,7 +182,22 @@
     color: var(--muted);
   }
 
+  nav [aria-current] {
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 30% 0.25rem;
+      height: 2px;
+      border-radius: 1px;
+      background: currentColor;
+    }
+  }
+
   .library {
+    position: absolute;
+    right: var(--side);
     display: grid;
     place-items: center end;
     width: 2.75rem;
