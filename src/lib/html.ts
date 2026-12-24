@@ -18,8 +18,16 @@ DOMPurify.addHook("afterSanitizeAttributes", (node) => {
   if (node instanceof HTMLImageElement) node.loading = "lazy";
 });
 
+/** GitHub's alert boxes arrive as quotes that start with `[!WARNING]`. */
+function nameAlerts(html: string): string {
+  return html.replace(
+    /\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/g,
+    (_, kind: string) => `<strong>${kind[0]}${kind.slice(1).toLowerCase()}.</strong>`,
+  );
+}
+
 export function clean(html: string): string {
-  return DOMPurify.sanitize(html, {
+  return DOMPurify.sanitize(nameAlerts(html), {
     ALLOWED_TAGS: TAGS,
     ALLOWED_ATTR: ATTRIBUTES,
     ALLOWED_URI_REGEXP: /^https?:/i,

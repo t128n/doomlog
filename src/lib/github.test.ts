@@ -74,6 +74,15 @@ test("releases of all owners come newest first, never twice in a row from one re
   ]);
 });
 
+test("a busy repository does not drag in ancient releases of others", async () => {
+  serve({
+    "users/a/repos": [repo("a/busy", 1), repo("a/old", 2)],
+    "a/busy/releases": { releases: [release("v3", 1), release("v2", 26), release("v1", 50)] },
+    "a/old/releases": { releases: [release("v0", 5000)] },
+  });
+  expect((await drain(["a"])).map((entry) => entry.tag)).toEqual(["v3", "v2", "v1", "v0"]);
+});
+
 test("repositories are asked in push order, a batch at a time", async () => {
   const quiet = Array.from({ length: 30 }, (_, index) => repo(`a/r${index}`, index * 24));
   const asked = serve({
@@ -84,6 +93,18 @@ test("repositories are asked in push order, a batch at a time", async () => {
   const page = await releases(["a"])();
   expect(page?.map((entry) => entry.repo)).toEqual(["a/r0"]);
   expect(asked.filter((url) => url.includes("ungh.cc"))).toHaveLength(12);
+});
+
+test("a newer release from the next batch does not wait behind older ones", async () => {
+  const first = Array.from({ length: 12 }, (_, index) => repo(`a/r${index}`, 1));
+  serve({
+    "users/a/repos": [...first, repo("a/late", 20)],
+    "a/late/releases": { releases: [release("v1", 20)] },
+    releases: { releases: [release("v1", 40)] },
+  });
+  const next = releases(["a"]);
+  const shown = [...(await next())!, ...(await next())!];
+  expect(shown.findIndex((entry) => entry.repo === "a/late")).toBe(3);
 });
 
 test("a spent GitHub quota falls back to ungh, a typo does not", async () => {

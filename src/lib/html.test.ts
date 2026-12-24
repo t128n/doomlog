@@ -18,6 +18,13 @@ test("links open outside the app, and GitHub's empty permalinks go", () => {
   expect(clean(`<a href="/issues/1">relative</a>`)).not.toContain("href");
 });
 
+test("a GitHub alert says what it is", () => {
+  const alert = `<blockquote><p>[!WARNING] Early software.</p></blockquote>`;
+  expect(clean(alert)).toBe(
+    `<blockquote><p><strong>Warning.</strong> Early software.</p></blockquote>`,
+  );
+});
+
 test("the card leaves out pull requests, hashes and credits", () => {
   const html = preview(
     `<ul><li>fix: paths (<a href="https://g.com/1">#1395</a>, <a href="https://g.com/2">#1396</a>)</li>` +

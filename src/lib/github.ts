@@ -17,8 +17,8 @@ const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 /** Repositories asked for releases at once. */
 const BATCH = 12;
-/** Releases handed out at once. */
-const PAGE = 12;
+/** Releases handed out at once. Few, because the next batch may hold newer ones. */
+const PAGE = 3;
 /** How far a release may jump the queue, so the first page needs one batch, not five. */
 const SLACK = 2 * DAY;
 
@@ -138,9 +138,9 @@ function releasesOf(repo: Repo): Promise<Release[]> {
 }
 
 /**
- * Releases of everything followed, newest first. A repository's last push bounds its
- * newest release, so repositories are asked in push order, a batch at a time, and a
- * release is handed out once no unasked repository could have a clearly newer one.
+ * Releases of everything followed, about newest first. A repository's last push bounds
+ * its newest release, so repositories are asked in push order. Each page asks one more
+ * batch while an unasked repository could have something newer.
  */
 export function releases(following: string[]): Source<Release> {
   let queue: Repo[] | null = null;
@@ -174,9 +174,10 @@ export function releases(following: string[]): Source<Release> {
     return late < 0 ? pool.length : late;
   }
 
-  /** Skips past the repository shown last, unless it is the only one with news. */
-  function take(ready: number): Release {
-    const other = pool.slice(0, ready).findIndex((release) => release.repo !== last);
+  /** Skips the repository shown last if another one has something about as new. */
+  function take(): Release {
+    const oldest = pool[0]!.at - SLACK;
+    const other = pool.findIndex((release) => release.repo !== last && release.at >= oldest);
     const next = pool.splice(Math.max(other, 0), 1)[0]!;
     last = next.repo;
     return next;
@@ -185,10 +186,11 @@ export function releases(following: string[]): Source<Release> {
   return async () => {
     if (following.length === 0) return null;
     queue ??= await discover();
-    if (countReady(queue) === 0 && queue.length > 0) await ask(queue);
+    const [newest] = pool;
+    const [unasked] = queue;
+    if (unasked && (!newest || newest.at < unasked.pushedAt)) await ask(queue);
     if (pool.length === 0 && queue.length === 0) return null;
 
-    const ready = Math.min(countReady(queue), PAGE);
-    return Array.from({ length: ready }, (_, taken) => take(ready - taken));
+    return Array.from({ length: Math.min(countReady(queue), PAGE) }, take);
   };
 }
