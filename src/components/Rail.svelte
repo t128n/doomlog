@@ -1,5 +1,13 @@
 <script lang="ts">
-  import { ArrowBigUp, ArrowUpRight, BookOpen, Bookmark, Check, Forward, MessageCircle, SquareText, Star } from "@lucide/svelte";
+  import ArrowBigUp from "~icons/ph/arrow-fat-up-fill";
+  import ArrowUpRight from "~icons/ph/arrow-up-right-bold";
+  import BookOpen from "~icons/ph/book-open-fill";
+  import Bookmark from "~icons/ph/bookmark-simple-fill";
+  import Check from "~icons/ph/check-bold";
+  import Forward from "~icons/ph/share-fat-fill";
+  import MessageCircle from "~icons/ph/chat-circle-fill";
+  import SquareText from "~icons/ph/article-fill";
+  import Star from "~icons/ph/star-fill";
   import { count, plural } from "../lib/format.ts";
   import { titleOf, type Item, type Links } from "../lib/item.ts";
   import { library } from "../lib/library.svelte.ts";
@@ -25,17 +33,17 @@
 <div class="rail">
   {#if panelOf(item)?.kind === "reader"}
     <button class="open" aria-label="Read" title="Read (R)" onclick={() => (ui.panel = panelOf(item))}>
-      <BookOpen size={24} strokeWidth={2.25} />
+      <BookOpen width="24" height="24" />
     </button>
   {:else}
     <a class="open" href={links.open} target="_blank" rel="noreferrer" aria-label="Open" title="Open (O)">
-      <ArrowUpRight size={26} strokeWidth={2.25} />
+      <ArrowUpRight width="26" height="26" />
     </a>
   {/if}
 
   {#if item.kind === "story"}
     <a href={links.source} target="_blank" rel="noreferrer" aria-label={plural(item.points, "point")} title="Hacker News">
-      <ArrowBigUp size={32} fill="currentColor" strokeWidth={0} />
+      <ArrowBigUp width="32" height="32" />
       {count(item.points)}
     </a>
     <button
@@ -43,7 +51,7 @@
       title="Comments (C)"
       onclick={() => (ui.panel = { kind: "thread", story: item })}
     >
-      <MessageCircle size={28} fill="currentColor" strokeWidth={0} />
+      <MessageCircle width="28" height="28" />
       {count(item.comments)}
     </button>
   {:else}
@@ -54,7 +62,7 @@
       aria-label={item.stars === null ? "Repository" : plural(item.stars, "star")}
       title="Repository"
     >
-      <Star size={28} fill="currentColor" strokeWidth={0} />
+      <Star width="28" height="28" />
       {item.stars === null ? "" : count(item.stars)}
     </a>
     {#if item.notes}
@@ -63,7 +71,7 @@
         title="Release notes (C)"
         onclick={() => (ui.panel = { kind: "notes", release: item })}
       >
-        <SquareText size={30} fill="currentColor" color="var(--ground)" />
+        <SquareText width="30" height="30" />
       </button>
     {/if}
   {/if}
@@ -75,10 +83,10 @@
     title="Save (S)"
     onclick={() => (saved ? library.unsave(item.id) : library.save(item))}
   >
-    <Bookmark size={28} fill="currentColor" strokeWidth={0} />
+    <Bookmark width="28" height="28" />
   </button>
   <button aria-label={copied ? "Link copied" : "Share"} title="Share" onclick={share}>
-    {#if copied}<Check size={28} />{:else}<Forward size={28} fill="currentColor" strokeWidth={1.5} />{/if}
+    {#if copied}<Check width="28" height="28" />{:else}<Forward width="28" height="28" />{/if}
   </button>
 </div>
 

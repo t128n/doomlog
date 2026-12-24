@@ -1,4 +1,5 @@
 import { svelte } from "@sveltejs/vite-plugin-svelte";
+import Icons from "unplugin-icons/vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 import pkg from "./package.json" with { type: "json" };
@@ -24,6 +25,8 @@ export default defineConfig({
   },
   plugins: [
     svelte(),
+    // Icons are Phosphor, from Iconify: `~icons/ph/<name>`. Browse them at icones.js.org.
+    Icons({ compiler: "svelte" }),
     VitePWA({
       registerType: "autoUpdate",
       injectRegister: null,

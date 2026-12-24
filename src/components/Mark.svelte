@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { FileText, MessageCircleQuestion, Play } from "@lucide/svelte";
+  import FileText from "~icons/ph/file-text-fill";
+  import MessageCircleQuestion from "~icons/ph/question-fill";
+  import Play from "~icons/ph/play-fill";
   import type { Item, StoryKind } from "../lib/item.ts";
 
   /** The picture of a card: the site's own icon, the owner's avatar, or a glyph for the kind. */
@@ -22,11 +24,11 @@
 
 <div class="mark" aria-hidden="true">
   {#if kind === "ask"}
-    <MessageCircleQuestion size={36} />
+    <MessageCircleQuestion width="36" height="36" />
   {:else if kind === "paper"}
-    <FileText size={36} />
+    <FileText width="36" height="36" />
   {:else if kind === "video"}
-    <Play size={36} fill="currentColor" strokeWidth={0} />
+    <Play width="36" height="36" />
   {:else if src}
     <img
       {src}

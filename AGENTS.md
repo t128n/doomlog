@@ -17,6 +17,7 @@ jsdom has no layout. Check scrolling, text fitting and gestures in a real browse
 
 - The colours are the neutrals of the [t128n design registry](https://github.com/t128n/design), with Geist and one radius. `#ff6600` is only for the progress bar and the save icon.
 - Stories are light cards and releases are dark ones. Under a dark system theme a release is graphite. `.release` sets `color-scheme: dark`, which turns every `light-dark()` token.
+- Icons are Phosphor in its `fill` and `bold` weights, imported as `~icons/ph/<name>` (Iconify, see icones.js.org). Do not fill an outline icon with `fill="currentColor"`. That distorts it.
 - UI text is a label, not a sentence. Do not add subtitles, helper text or status badges.
 - Every string of foreign HTML goes through `clean` or `preview` in `src/lib/html.ts` before `{@html}`.
 - API payloads and stored data are parsed with Valibot where they come in. Code after that point trusts the types.

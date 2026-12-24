@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Bookmark } from "@lucide/svelte";
+  import Bookmark from "~icons/ph/bookmark-simple-fill";
   import { ago } from "../lib/format.ts";
   import { taps } from "../lib/gestures.ts";
   import { plain, points } from "../lib/html.ts";
@@ -57,7 +57,7 @@
       style:top="{y}px"
       onanimationend={() => (bursts = bursts.filter((burst) => burst.id !== id))}
     >
-      <Bookmark size={96} fill="currentColor" strokeWidth={0} />
+      <Bookmark width="96" height="96" />
     </span>
   {/each}
 </div>

@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Bookmark, X } from "@lucide/svelte";
+  import Bookmark from "~icons/ph/bookmark-simple-fill";
+  import X from "~icons/ph/x-bold";
   import { ago } from "../lib/format.ts";
   import { refresh } from "../lib/feeds.svelte.ts";
   import { reposOf } from "../lib/github.ts";
@@ -67,7 +68,7 @@
         <Avatar {name} />
         {name}
         {#await reposOf(name) catch error}<span>{problemOf(error)}</span>{/await}
-        <button aria-label="Unfollow {name}" onclick={() => unfollow(name)}><X size={18} /></button>
+        <button aria-label="Unfollow {name}" onclick={() => unfollow(name)}><X width="18" height="18" /></button>
       </li>
     {/each}
   </ul>
@@ -80,7 +81,7 @@
           <a href={saved.url} target="_blank" rel="noreferrer">{saved.title}</a>
           <time datetime={new Date(saved.at).toISOString()}>{ago(saved.at)}</time>
           <button aria-label="Remove {saved.title}" onclick={() => library.unsave(saved.id)}>
-            <Bookmark size={22} fill="currentColor" strokeWidth={0} />
+            <Bookmark width="22" height="22" />
           </button>
         </li>
       {/each}

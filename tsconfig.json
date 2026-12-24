@@ -4,7 +4,7 @@
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "module": "esnext",
     "moduleResolution": "bundler",
-    "types": ["node", "svelte", "vite/client", "vite-plugin-pwa/client"],
+    "types": ["node", "svelte", "vite/client", "vite-plugin-pwa/client", "unplugin-icons/types/svelte5"],
     "skipLibCheck": true,
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,

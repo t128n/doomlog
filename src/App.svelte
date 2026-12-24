@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { UserRound } from "@lucide/svelte";
+  import UserRound from "~icons/ph/user-bold";
   import { onMount, tick } from "svelte";
   import { prefersReducedMotion } from "svelte/motion";
   import { MediaQuery } from "svelte/reactivity";
@@ -127,7 +127,7 @@
     </div>
   {/if}
   <button class="library" aria-label="Following and saved" onclick={() => (ui.panel = { kind: "library" })}>
-    <UserRound size={24} />
+    <UserRound width="24" height="24" />
   </button>
 </header>
 

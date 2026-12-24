@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { X } from "@lucide/svelte";
+  import X from "~icons/ph/x-bold";
   import { onMount, tick, type Snippet } from "svelte";
   import { pull } from "../lib/gestures.ts";
   import { ui } from "../lib/ui.svelte.ts";
@@ -45,7 +45,7 @@
     <header {@attach pull(() => dialog, leave)}>
       <h2>{title}</h2>
       {#if link}<a href={link.href} target="_blank" rel="noreferrer">{link.label}</a>{/if}
-      <button aria-label="Close" onclick={leave}><X size={24} /></button>
+      <button aria-label="Close" onclick={leave}><X width="24" height="24" /></button>
     </header>
     <div class="content">{@render children()}</div>
   </div>
