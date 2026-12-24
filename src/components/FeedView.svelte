@@ -4,7 +4,6 @@
   import type { Feed } from "../lib/feed.svelte.ts";
   import { wheel } from "../lib/gestures.ts";
   import { titleOf } from "../lib/item.ts";
-  import { ui } from "../lib/ui.svelte.ts";
   import Card from "./Card.svelte";
   import Tail from "./Tail.svelte";
 
@@ -29,9 +28,7 @@
   function onscroll(): void {
     feed.top = Math.floor((scroller.scrollTop + BAR) / scroller.clientHeight);
     const index = Math.round(scroller.scrollTop / scroller.clientHeight);
-    if (index === feed.index) return;
-    ui.paused = false;
-    feed.moveTo(index);
+    if (index !== feed.index) feed.moveTo(index);
   }
 
   /** Keeps the card in place when the screen turns. */
@@ -60,7 +57,7 @@
   {#each feed.items as item, index (item.id)}
     <article aria-label={titleOf(item)} aria-posinset={index + 1} aria-setsize={-1} inert={index !== feed.index}>
       {#if Math.abs(index - feed.index) <= 1}
-        <Card {item} active={active && index === feed.index} />
+        <Card {item} />
       {/if}
     </article>
   {/each}

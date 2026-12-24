@@ -28,31 +28,30 @@ function ageOf(answer: Response): number {
 }
 
 /**
- * Loads JSON and parses it. An answer younger than `fresh` milliseconds is served
+ * Loads an answer and parses it. Answers are JSON unless `decode` says otherwise. An answer younger than `fresh` milliseconds is served
  * without a request. An older one is served only when the request fails.
  */
 export async function load<T>(
   url: string,
   parse: (payload: unknown) => T,
   fresh = 0,
+  decode: (body: string) => unknown = JSON.parse,
 ): Promise<T> {
   const store = await openStore();
   const kept = await store?.match(url);
-  if (kept && ageOf(kept) < fresh) return parse(await kept.json());
+  if (kept && ageOf(kept) < fresh) return parse(decode(await kept.text()));
 
   try {
     const response = await fetch(url, {
-      headers: { accept: "application/json" },
-      signal: AbortSignal.timeout(TIMEOUT),
+            signal: AbortSignal.timeout(TIMEOUT),
     });
     if (!response.ok) throw new HttpError(response.status);
     const body = await response.text();
-    const parsed = parse(JSON.parse(body));
-    const headers = { "content-type": "application/json", [STAMP]: String(Date.now()) };
-    store?.put(url, new Response(body, { headers })).catch(() => {});
+    const parsed = parse(decode(body));
+    store?.put(url, new Response(body, { headers: { [STAMP]: String(Date.now()) } })).catch(() => {});
     return parsed;
   } catch (error) {
-    if (kept) return parse(await kept.json());
+    if (kept) return parse(decode(await kept.text()));
     throw error;
   }
 }

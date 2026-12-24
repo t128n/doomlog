@@ -33,12 +33,6 @@ export interface Release {
 
 export type Item = Story | Release;
 
-/** One caption on a card: a comment with its author, or one change of a release. */
-export interface Line {
-  by: string | null;
-  text: string;
-}
-
 export interface Links {
   /** The article, or the release page. */
   open: string;
@@ -71,4 +65,36 @@ export function webUrl(value: string | null | undefined): string | null {
   if (!value || !URL.canParse(value)) return null;
   const { protocol, href } = new URL(value);
   return protocol === "https:" || protocol === "http:" ? href : null;
+}
+
+/** The screens a story can get. Each has its own picture and label. */
+export type StoryKind = "article" | "ask" | "show" | "repo" | "paper" | "video";
+
+export interface Shape {
+  kind: StoryKind;
+  /** Shown before the source. Empty for a plain article. */
+  label: string;
+  /** The title without the prefix or suffix that the label replaces. */
+  title: string;
+  /** The site, or `owner/name` for a repository. Empty for a text post. */
+  source: string;
+}
+
+const PREFIX = /^(Ask|Show|Tell|Launch) HN:\s*/i;
+const SUFFIX = /\s*\[(pdf|video)\]$/i;
+const VIDEO = /^(youtube\.com|youtu\.be|vimeo\.com|twitch\.tv)$/;
+
+export function shapeOf(story: Story): Shape {
+  const prefix = PREFIX.exec(story.title)?.[1];
+  const title = story.title.replace(PREFIX, "").replace(SUFFIX, "");
+  if (!story.url) return { kind: "ask", label: prefix ? `${prefix} HN` : "Hacker News", title, source: "" };
+
+  const { pathname } = new URL(story.url);
+  const host = hostOf(story.url);
+  const repo = host === "github.com" ? /^\/([\w.-]+\/[\w.-]+)\/?$/.exec(pathname)?.[1] : undefined;
+  if (prefix?.toLowerCase() === "show") return { kind: "show", label: "Show HN", title, source: repo ?? host };
+  if (repo) return { kind: "repo", label: "Repository", title, source: repo };
+  if (/\.pdf$/i.test(pathname) || host === "arxiv.org") return { kind: "paper", label: "Paper", title, source: host };
+  if (VIDEO.test(host)) return { kind: "video", label: "Video", title, source: host };
+  return { kind: "article", label: "", title, source: host };
 }

@@ -13,7 +13,7 @@
 
 <div class="release">
   <div>
-    <h2 {@attach fit({ from: 20, to: 240 })}><span>{parts[0]}</span>{parts[1]}</h2>
+    <h2 {@attach fit({ from: 20, to: 88 })}><span>{parts[0]}</span>{parts[1]}</h2>
   </div>
   {#if heading}<p>{heading}</p>{/if}
 </div>

@@ -1,14 +1,15 @@
 import { Feed } from "./feed.svelte.ts";
 import { releases } from "./github.ts";
-import { stories } from "./hn.ts";
+import { stories, type Sort } from "./hn.ts";
 import type { Item } from "./item.ts";
 import { library } from "./library.svelte.ts";
 import { mix, type Source } from "./source.ts";
-import type { Tab } from "./ui.svelte.ts";
+import { write } from "./storage.ts";
+import { ui, type Tab } from "./ui.svelte.ts";
 
 const sources: Record<Tab, () => Source<Item>> = {
-  all: () => mix(stories(), releases(library.following)),
-  news: stories,
+  all: () => mix(stories(ui.sort), releases(library.following)),
+  news: () => stories(ui.sort),
   releases: () => releases(library.following),
 };
 
@@ -30,4 +31,10 @@ export const feeds = $state<Record<Tab, Feed>>({
 /** Starts over from the top with whatever is new. */
 export function refresh(...tabs: Tab[]): void {
   for (const tab of tabs) feeds[tab] = open(tab);
+}
+
+export function sortBy(sort: Sort): void {
+  ui.sort = sort;
+  write("sort", sort);
+  refresh("all", "news");
 }

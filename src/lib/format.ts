@@ -22,14 +22,6 @@ export function count(value: number): string {
   return compact.format(value);
 }
 
-/** Keeps `Neutrino-2` on one line. A long compound may still break at its hyphen. */
-export function unbroken(title: string): string {
-  const wordJoiner = "\u2060";
-  return title.replace(/\S+/g, (word) =>
-    word.length > 14 ? word : word.replaceAll("-", `-${wordJoiner}`),
-  );
-}
-
 export function plural(value: number, one: string, many = `${one}s`): string {
   return `${count(value)} ${value === 1 ? one : many}`;
 }

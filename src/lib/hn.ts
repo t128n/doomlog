@@ -49,14 +49,14 @@ function parseStories(payload: unknown): Story[] {
   return each(Hit, v.parse(Page, payload).hits);
 }
 
-function search(parameters: Record<string, string>): string {
+function search(parameters: Record<string, string>, order = "search"): string {
   const query = new URLSearchParams({
     ...parameters,
     hitsPerPage: "50",
     attributesToRetrieve: "title,url,story_text,author,points,num_comments,created_at_i",
     attributesToHighlight: "none",
   });
-  return `${API}/search?${query}`;
+  return `${API}/${order}?${query}`;
 }
 
 /** Hacker News' own ranking: points fade as a story ages. Algolia only sorts by points. */
@@ -70,24 +70,64 @@ async function frontPage(): Promise<Story[]> {
   return stories.toSorted((a, b) => heat(b, now) - heat(a, now));
 }
 
-/** The most upvoted stories of one UTC day. Whole days keep the address cacheable. */
-function topOf(day: number, today: number): Promise<Story[]> {
-  const window = `created_at_i>=${day / 1000},created_at_i<${(day + DAY) / 1000}`;
-  const fresh = day === today ? 10 * MINUTE : 6 * HOUR;
-  return load(search({ tags: "story", numericFilters: window }), parseStories, fresh);
-}
-
-/** The front page, then the best of today, yesterday, and every day back to 2007. */
-export function stories(): Source<Story> {
-  const today = Math.floor(Date.now() / DAY) * DAY;
-  let page = 0;
+/**
+ * The most upvoted stories of each span of days, going back to 2007. Spans are whole
+ * UTC days, which keeps the addresses cacheable. `lead` is a page to start with.
+ */
+function ranked(tag: string, days: number, lead?: () => Promise<Story[]>): Source<Story> {
+  const span = days * DAY;
+  const current = Math.floor(Date.now() / span) * span;
+  let page = lead ? -1 : 0;
   return async () => {
-    const day = today - (page - 1) * DAY;
-    if (day < FIRST_DAY) return null;
-    const found = page === 0 ? await frontPage() : await topOf(day, today);
+    const start = current - page * span;
+    if (start + span <= FIRST_DAY) return null;
+    const window = `created_at_i>=${start / 1000},created_at_i<${(start + span) / 1000}`;
+    const fresh = start === current ? 10 * MINUTE : 6 * HOUR;
+    const found =
+      page < 0 && lead
+        ? await lead()
+        : await load(search({ tags: tag, numericFilters: window }), parseStories, fresh);
     page += 1;
     return found;
   };
+}
+
+/** Every story as it is posted, newest first. */
+function newest(): Source<Story> {
+  let before: number | null = null;
+  return async () => {
+    const parameters: Record<string, string> = { tags: "story" };
+    if (before !== null) parameters.numericFilters = `created_at_i<${before / 1000}`;
+    const url = search(parameters, "search_by_date");
+    const found = await load(url, parseStories, MINUTE);
+    const last = found.at(-1);
+    if (!last) return null;
+    before = last.at;
+    return found;
+  };
+}
+
+export const SORTS = [
+  { id: "top", label: "Top" },
+  { id: "new", label: "New" },
+  { id: "best", label: "Best" },
+  { id: "ask", label: "Ask" },
+  { id: "show", label: "Show" },
+] as const;
+export type Sort = (typeof SORTS)[number]["id"];
+
+const sources: Record<Sort, () => Source<Story>> = {
+  // The front page, then the best of today, of yesterday, and so on.
+  top: () => ranked("story", 1, frontPage),
+  new: newest,
+  // The best of this week, then of the week before.
+  best: () => ranked("story", 7),
+  ask: () => ranked("ask_hn", 1),
+  show: () => ranked("show_hn", 1),
+};
+
+export function stories(sort: Sort = "top"): Source<Story> {
+  return sources[sort]();
 }
 
 export interface Comment {

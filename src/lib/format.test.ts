@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { ago, count, plural, unbroken } from "./format.ts";
+import { ago, count, plural } from "./format.ts";
 import { HOUR, NOW } from "./testing.ts";
 
 test.each([
@@ -21,10 +21,4 @@ test("numbers stay short", () => {
     "1K points",
     "2 replies",
   ]);
-});
-
-test("a short hyphenated name does not break, a long compound may", () => {
-  expect(unbroken("Neutrino-2: a reverse-engineering story")).toBe(
-    "Neutrino-\u20602: a reverse-engineering story",
-  );
 });

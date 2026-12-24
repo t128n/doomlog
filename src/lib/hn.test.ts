@@ -42,6 +42,26 @@ test("goes on with one UTC day at a time", async () => {
   ]);
 });
 
+test("new asks for what is older than the last story seen", async () => {
+  const asked = serve({ search_by_date: { hits: [hit(9, 1, 1), hit(8, 2, 1)] } });
+  const next = stories("new");
+  await next();
+  await next();
+  const filters = asked.map((url) => new URL(url).searchParams.get("numericFilters"));
+  expect(filters).toEqual([null, `created_at_i<${(NOW - 2 * HOUR) / 1000}`]);
+});
+
+test("ask, show and best ask for their own tag and span", async () => {
+  const asked = serve({ search: { hits: [] } });
+  await stories("ask")();
+  await stories("show")();
+  await stories("best")();
+  const [ask, show, best] = asked.map((url) => new URL(url).searchParams);
+  expect([ask?.get("tags"), show?.get("tags"), best?.get("tags")]).toEqual(["ask_hn", "show_hn", "story"]);
+  const [from, to] = best!.get("numericFilters")!.match(/\d+/g)!.map(Number);
+  expect(to! - from!).toBe(7 * 86400);
+});
+
 test("a failed page is asked for again", async () => {
   const next = stories();
   serve({ search: 500 });

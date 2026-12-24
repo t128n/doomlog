@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { ArrowBigUp, ArrowUpRight, Bookmark, Check, Forward, MessageCircle, SquareText, Star } from "@lucide/svelte";
+  import { ArrowBigUp, ArrowUpRight, BookOpen, Bookmark, Check, Forward, MessageCircle, SquareText, Star } from "@lucide/svelte";
   import { count, plural } from "../lib/format.ts";
   import { titleOf, type Item, type Links } from "../lib/item.ts";
   import { library } from "../lib/library.svelte.ts";
-  import { ui } from "../lib/ui.svelte.ts";
+  import { panelOf, ui } from "../lib/ui.svelte.ts";
 
   let { item, links }: { item: Item; links: Links } = $props();
 
@@ -23,9 +23,15 @@
 </script>
 
 <div class="rail">
-  <a class="open" href={links.open} target="_blank" rel="noreferrer" aria-label="Open" title="Open (O)">
-    <ArrowUpRight size={26} strokeWidth={2.25} />
-  </a>
+  {#if panelOf(item)?.kind === "reader"}
+    <button class="open" aria-label="Read" title="Read (R)" onclick={() => (ui.panel = panelOf(item))}>
+      <BookOpen size={24} strokeWidth={2.25} />
+    </button>
+  {:else}
+    <a class="open" href={links.open} target="_blank" rel="noreferrer" aria-label="Open" title="Open (O)">
+      <ArrowUpRight size={26} strokeWidth={2.25} />
+    </a>
+  {/if}
 
   {#if item.kind === "story"}
     <a href={links.source} target="_blank" rel="noreferrer" aria-label={plural(item.points, "point")} title="Hacker News">
