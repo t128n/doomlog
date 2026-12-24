@@ -1,0 +1,216 @@
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+/* The t128n design registry: neutral greys, Geist, one radius (github.com/t128n/design). */
+:root {
+  color-scheme: light dark;
+  --white: oklch(1 0 0);
+  --paper: oklch(0.985 0 0);
+  --ink: oklch(0.145 0 0);
+  --graphite: oklch(0.269 0 0);
+
+  --ground: light-dark(var(--white), var(--ink));
+  --text: light-dark(var(--ink), var(--paper));
+  --muted: light-dark(oklch(0.556 0 0), oklch(0.708 0 0));
+  --line: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 12%));
+  --fill: light-dark(oklch(0.97 0 0), var(--graphite));
+  --release-ground: var(--ink);
+  /* The digits of a version that stayed the same. */
+  --kept: oklch(0.5 0 0);
+  /* The one warm colour, only ever a thin bar or a single glyph. */
+  --signal: #ff6600;
+
+  --radius: 0.3125rem;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --top: env(safe-area-inset-top, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+  --side: 1.25rem;
+}
+
+@media (min-aspect-ratio: 1) {
+  :root {
+    --side: max(1.25rem, 4vw, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --release-ground: var(--graphite);
+  }
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font:
+    400 1rem/1.4375 "Geist Variable",
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+}
+
+ul[role="list"] {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: var(--radius);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: var(--radius);
+  background: var(--text);
+  color: var(--ground);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* Comments and release notes, whose markup is not ours. */
+.prose {
+  overflow-wrap: anywhere;
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  :is(h1, h2, h3, h4, h5, h6) {
+    margin: 1.25em 0 0.4em;
+    font-size: 1em;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+
+  :is(p, ul, ol, pre, blockquote, table, details) {
+    margin: 0.6em 0;
+  }
+
+  :is(ul, ol) {
+    padding-left: 1.2em;
+  }
+
+  li {
+    margin: 0.35em 0;
+
+    &::marker {
+      color: var(--muted);
+    }
+
+    > p {
+      margin: 0;
+    }
+  }
+
+  a {
+    text-decoration-color: var(--muted);
+    text-underline-offset: 0.2em;
+  }
+
+  code,
+  pre,
+  kbd {
+    font-family: "Geist Mono Variable", ui-monospace, monospace;
+    font-size: 0.875em;
+  }
+
+  pre {
+    padding: 0.75em;
+    overflow-x: auto;
+    border-radius: var(--radius);
+    background: var(--fill);
+    overflow-wrap: normal;
+  }
+
+  blockquote {
+    margin-inline: 0;
+    padding-left: 0.875em;
+    border-left: 2px solid var(--line);
+    color: var(--muted);
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+
+  :is(td, th) {
+    padding: 0.3em 0.75em 0.3em 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
