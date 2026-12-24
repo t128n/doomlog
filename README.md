@@ -13,7 +13,6 @@ There is no account and no server. What you save and follow stays in your browse
 ## Use it
 
 - **Flick** up for the next card, down for the last one, and sideways to change tabs.
-- **Tap** a card to read the article in a reader view. For a release, a tap opens its notes.
 - **Double-tap** a card to save it.
 - **Tap the open tab** to start over with cards you have not seen yet.
 - **Tap the person icon** to follow a GitHub owner such as `sveltejs` or a single repository such as `sveltejs/svelte`. Your saved cards are there too.
@@ -28,7 +27,6 @@ To install the app, open it in Chrome and tap the person icon, then **Install**.
 | <kbd>O</kbd> | Open the article or the release |
 | <kbd>C</kbd> | Open the comments or the release notes |
 | <kbd>S</kbd> | Save |
-| <kbd>R</kbd> | Read the article |
 
 ## What is on a card
 
@@ -41,7 +39,6 @@ A release shows its version and its first changes. The digits that changed since
 - **Hacker News** comes from the [Algolia API](https://hn.algolia.com/api).
 - **Repositories** come from the GitHub API, with one request per followed owner and at most one every 30 minutes. GitHub allows 60 requests an hour without a token. When they are used up, [ungh.cc](https://ungh.cc) lists the repositories instead.
 - **Releases** come from ungh.cc.
-- **The reader view** comes from [defuddle.md](https://defuddle.md), which allows 1000 articles a month per IP address.
 
 [tiles](https://github.com/t128n/tiles) reads GitHub the same way. Both apps run on the same origin, so a first visit to doomlog follows the owners you follow in tiles. After that the two lists are separate. An app on an iPhone home screen has its own storage and starts with the default list.
 
@@ -71,7 +68,6 @@ src/
     FeedView.svelte        the snapping column, which mounts three cards at a time
     Card.svelte            one story or release
     Mark.svelte            the picture of a card: site icon, avatar or glyph
-    ReaderSheet.svelte     the article as clean text
     Version.svelte         the version number of a release
     Rail.svelte            open, votes or stars, comments or notes, save, share
     Tail.svelte            loading, failure and the end of the feed

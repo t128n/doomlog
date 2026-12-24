@@ -1,7 +1,6 @@
 <script lang="ts">
   import ArrowBigUp from "~icons/ph/arrow-fat-up-fill";
   import ArrowUpRight from "~icons/ph/arrow-up-right-bold";
-  import BookOpen from "~icons/ph/book-open-fill";
   import Bookmark from "~icons/ph/bookmark-simple-fill";
   import Check from "~icons/ph/check-bold";
   import Forward from "~icons/ph/share-fat-fill";
@@ -11,7 +10,7 @@
   import { count, plural } from "../lib/format.ts";
   import { titleOf, type Item, type Links } from "../lib/item.ts";
   import { library } from "../lib/library.svelte.ts";
-  import { panelOf, ui } from "../lib/ui.svelte.ts";
+  import { ui } from "../lib/ui.svelte.ts";
 
   let { item, links }: { item: Item; links: Links } = $props();
 
@@ -31,15 +30,9 @@
 </script>
 
 <div class="rail">
-  {#if panelOf(item)?.kind === "reader"}
-    <button class="open" aria-label="Read" title="Read (R)" onclick={() => (ui.panel = panelOf(item))}>
-      <BookOpen width="24" height="24" />
-    </button>
-  {:else}
-    <a class="open" href={links.open} target="_blank" rel="noreferrer" aria-label="Open" title="Open (O)">
-      <ArrowUpRight width="26" height="26" />
-    </a>
-  {/if}
+  <a class="open" href={links.open} target="_blank" rel="noreferrer" aria-label="Open" title="Open (O)">
+    <ArrowUpRight width="26" height="26" />
+  </a>
 
   {#if item.kind === "story"}
     <a href={links.source} target="_blank" rel="noreferrer" aria-label={plural(item.points, "point")} title="Hacker News">

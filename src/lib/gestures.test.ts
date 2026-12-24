@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { taps, wheel } from "./gestures.ts";
+import { doubleTap, wheel } from "./gestures.ts";
 
 /** Feeds wheel events `[milliseconds since the last one, deltaY]` and returns the steps taken. */
 function turn(...events: [wait: number, deltaY: number][]): number[] {
@@ -38,23 +38,23 @@ test("a trackpad glide does not run on, a second swipe during it does", () => {
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
-test("one tap, two taps, and buttons that keep their own", () => {
-  const once = vi.fn();
+test("two taps count, one tap and taps on buttons do not", () => {
   const twice = vi.fn();
   const card = document.createElement("div");
   card.innerHTML = "<p>text</p><button>Save</button>";
-  taps({ once, twice })(card);
+  doubleTap(twice)(card);
 
   card.querySelector("p")!.click();
   vi.runAllTimers();
-  expect([once.mock.calls.length, twice.mock.calls.length]).toEqual([1, 0]);
+  expect(twice).toHaveBeenCalledTimes(0);
 
   card.querySelector("p")!.click();
   card.querySelector("p")!.click();
   vi.runAllTimers();
-  expect([once.mock.calls.length, twice.mock.calls.length]).toEqual([1, 1]);
+  expect(twice).toHaveBeenCalledTimes(1);
 
   card.querySelector("button")!.click();
+  card.querySelector("button")!.click();
   vi.runAllTimers();
-  expect(once).toHaveBeenCalledTimes(1);
+  expect(twice).toHaveBeenCalledTimes(1);
 });

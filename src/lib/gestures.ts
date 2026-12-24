@@ -2,13 +2,8 @@ import type { Attachment } from "svelte/attachments";
 
 const DOUBLE = 260;
 
-export interface Taps {
-  once: () => void;
-  twice: (point: { x: number; y: number }) => void;
-}
-
-/** Tells one tap from two. Links and buttons keep their own clicks. */
-export function taps({ once, twice }: Taps): Attachment<HTMLElement> {
+/** Calls back on a double tap, with where it landed. Links and buttons keep their own clicks. */
+export function doubleTap(twice: (point: { x: number; y: number }) => void): Attachment<HTMLElement> {
   return (node) => {
     let waiting: ReturnType<typeof setTimeout> | null = null;
 
@@ -21,10 +16,7 @@ export function taps({ once, twice }: Taps): Attachment<HTMLElement> {
         twice({ x: event.clientX - left, y: event.clientY - top });
         return;
       }
-      waiting = setTimeout(() => {
-        waiting = null;
-        once();
-      }, DOUBLE);
+      waiting = setTimeout(() => (waiting = null), DOUBLE);
     }
 
     node.addEventListener("click", onclick);

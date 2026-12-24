@@ -3,7 +3,7 @@
   import { library } from "../lib/library.svelte.ts";
   import { ui } from "../lib/ui.svelte.ts";
 
-  /** The card below the last one: loading, broken, or the end. Only releases ever end. */
+  /** The card below the last one: loading, broken, or the end. */
   let { feed }: { feed: Feed } = $props();
 
   const what = $derived(feed.items.length > 0 ? "more" : "the feed");
@@ -14,8 +14,12 @@
     <p>{navigator.onLine ? `Couldn’t load ${what}` : "You’re offline"}</p>
     <button class="button" onclick={() => feed.retry()}>Try again</button>
   {:else if feed.state === "ended"}
-    <p>{library.following.length === 0 ? "Nothing followed" : "No more releases"}</p>
-    <button class="button" onclick={() => (ui.panel = { kind: "library" })}>Follow an account</button>
+    {#if ui.tab === "releases" || feed.items.length === 0}
+      <p>{library.following.length === 0 ? "Nothing followed" : "No more releases"}</p>
+      <button class="button" onclick={() => (ui.panel = { kind: "library" })}>Follow an account</button>
+    {:else}
+      <p>Nothing more</p>
+    {/if}
   {:else}
     <div class="bar" role="progressbar" aria-label="Loading"></div>
   {/if}

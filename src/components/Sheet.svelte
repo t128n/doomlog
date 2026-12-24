@@ -15,7 +15,19 @@
   let dialog: HTMLDialogElement;
   let leaving = $state(false);
 
-  onMount(() => dialog.showModal());
+  /** The phone's back button closes the sheet instead of leaving the app. */
+  onMount(() => {
+    dialog.showModal();
+    history.pushState({ sheet: true }, "");
+    addEventListener("popstate", leave);
+    return () => removeEventListener("popstate", leave);
+  });
+
+  /** Goes back, which fires `popstate`, which closes the sheet. */
+  function close(): void {
+    if (history.state?.sheet) history.back();
+    else void leave();
+  }
 
   async function leave(): Promise<void> {
     if (leaving) return;
@@ -27,7 +39,7 @@
 
   function oncancel(event: Event): void {
     event.preventDefault();
-    void leave();
+    close();
   }
 </script>
 
@@ -38,16 +50,17 @@
   class={{ leaving }}
   aria-label={title}
   {oncancel}
-  onclose={leave}
-  onclick={(event) => event.target === dialog && leave()}
+  onclose={close}
+  onclick={(event) => event.target === dialog && close()}
 >
   <div class="panel">
-    <header {@attach pull(() => dialog, leave)}>
+    <header {@attach pull(() => dialog, close)}>
       <h2>{title}</h2>
       {#if link}<a href={link.href} target="_blank" rel="noreferrer">{link.label}</a>{/if}
-      <button aria-label="Close" onclick={leave}><X width="24" height="24" /></button>
+      <button aria-label="Close" onclick={close}><X width="24" height="24" /></button>
     </header>
-    <div class="content">{@render children()}</div>
+    <!-- svelte-ignore a11y_autofocus -->
+    <div class="content" tabindex="-1" autofocus>{@render children()}</div>
   </div>
 </dialog>
 
@@ -129,6 +142,7 @@
   }
 
   .content {
+    outline: none;
     flex: 1;
     overflow: hidden auto;
     overscroll-behavior: contain;

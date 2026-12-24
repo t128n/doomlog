@@ -1,11 +1,12 @@
 <script lang="ts">
   import Bookmark from "~icons/ph/bookmark-simple-fill";
+  import CaretUp from "~icons/ph/caret-up-bold";
   import { ago } from "../lib/format.ts";
-  import { taps } from "../lib/gestures.ts";
+  import { doubleTap } from "../lib/gestures.ts";
   import { plain, points } from "../lib/html.ts";
   import { linksOf, shapeOf, type Item } from "../lib/item.ts";
   import { library } from "../lib/library.svelte.ts";
-  import { panelOf, ui } from "../lib/ui.svelte.ts";
+  import { ui } from "../lib/ui.svelte.ts";
   import Mark from "./Mark.svelte";
   import Rail from "./Rail.svelte";
   import Version from "./Version.svelte";
@@ -21,13 +22,10 @@
   );
   let bursts = $state.raw<{ id: number; x: number; y: number }[]>([]);
 
-  const touch = taps({
-    once: () => (ui.panel = panelOf(item)),
-    twice: (point) => {
-      library.save(item);
-      bursts = [...bursts, { id: performance.now(), ...point }];
-      navigator.vibrate?.(12);
-    },
+  const touch = doubleTap((point) => {
+    library.save(item);
+    bursts = [...bursts, { id: performance.now(), ...point }];
+    navigator.vibrate?.(12);
   });
 </script>
 
@@ -49,6 +47,10 @@
     </div>
     <Rail {item} {links} />
   </div>
+
+  {#if !ui.hasFlicked}
+    <p class="hint"><CaretUp width="20" height="20" />Swipe up</p>
+  {/if}
 
   {#each bursts as { id, x, y } (id)}
     <span
@@ -144,6 +146,23 @@
     line-clamp: 4;
     margin-top: 0.875rem;
     color: var(--muted);
+  }
+
+  .hint {
+    position: absolute;
+    inset: auto 0 calc(var(--bottom) + 1.25rem);
+    display: grid;
+    justify-items: center;
+    color: var(--muted);
+    font-size: 0.875rem;
+    pointer-events: none;
+    animation: nudge 1.6s var(--ease) infinite alternate;
+  }
+
+  @keyframes nudge {
+    to {
+      translate: 0 -0.375rem;
+    }
   }
 
   .burst {

@@ -6,13 +6,12 @@
   import FeedView from "./components/FeedView.svelte";
   import LibrarySheet from "./components/LibrarySheet.svelte";
   import NotesSheet from "./components/NotesSheet.svelte";
-  import ReaderSheet from "./components/ReaderSheet.svelte";
   import ThreadSheet from "./components/ThreadSheet.svelte";
   import { feeds, refresh, sortBy } from "./lib/feeds.svelte.ts";
   import { SORTS } from "./lib/hn.ts";
   import { linksOf } from "./lib/item.ts";
   import { library } from "./lib/library.svelte.ts";
-  import { TABS, panelOf, tabInAddress, ui, type Tab } from "./lib/ui.svelte.ts";
+  import { TABS, tabInAddress, ui, type Tab } from "./lib/ui.svelte.ts";
 
   /** Coming back after this long starts a fresh feed. */
   const STALE = 30 * 60_000;
@@ -58,9 +57,9 @@
     else if (!ui.panel && Date.now() - hiddenAt > STALE) refresh("all", "news", "releases");
   }
 
-  function openThread(): void {
+  function openPanel(): void {
     if (item?.kind === "story") ui.panel = { kind: "thread", story: item };
-    else if (item) ui.panel = panelOf(item);
+    if (item?.kind === "release" && item.notes) ui.panel = { kind: "notes", release: item };
   }
 
   function toggleSaved(): void {
@@ -86,8 +85,7 @@
     ArrowRight: () => turn(1),
     ArrowLeft: () => turn(-1),
     o: () => item && open(linksOf(item).open, "_blank", "noreferrer"),
-    r: () => item && (ui.panel = panelOf(item)),
-    c: openThread,
+    c: openPanel,
     s: toggleSaved,
   };
 
@@ -141,9 +139,7 @@
   {/each}
 </main>
 
-{#if ui.panel?.kind === "reader"}
-  <ReaderSheet story={ui.panel.story} />
-{:else if ui.panel?.kind === "thread"}
+{#if ui.panel?.kind === "thread"}
   <ThreadSheet story={ui.panel.story} />
 {:else if ui.panel?.kind === "notes"}
   <NotesSheet release={ui.panel.release} />

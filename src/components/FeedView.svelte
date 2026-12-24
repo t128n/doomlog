@@ -4,6 +4,8 @@
   import type { Feed } from "../lib/feed.svelte.ts";
   import { wheel } from "../lib/gestures.ts";
   import { titleOf } from "../lib/item.ts";
+  import { write } from "../lib/storage.ts";
+  import { ui } from "../lib/ui.svelte.ts";
   import Card from "./Card.svelte";
   import Tail from "./Tail.svelte";
 
@@ -28,7 +30,11 @@
   function onscroll(): void {
     feed.top = Math.floor((scroller.scrollTop + BAR) / scroller.clientHeight);
     const index = Math.round(scroller.scrollTop / scroller.clientHeight);
-    if (index !== feed.index) feed.moveTo(index);
+    if (index === feed.index) return;
+    feed.moveTo(index);
+    if (ui.hasFlicked) return;
+    ui.hasFlicked = true;
+    write("flicked", true);
   }
 
   /** Keeps the card in place when the screen turns. */
