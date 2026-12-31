@@ -3,8 +3,8 @@
   import CaretUp from "~icons/ph/caret-up-bold";
   import { ago } from "../lib/format.ts";
   import { doubleTap } from "../lib/gestures.ts";
-  import { plain, points } from "../lib/html.ts";
-  import { linksOf, shapeOf, type Item } from "../lib/item.ts";
+  import { cut, plain, points } from "../lib/html.ts";
+  import { bylineOf, linksOf, shapeOf, type Item } from "../lib/item.ts";
   import { library } from "../lib/library.svelte.ts";
   import { ui } from "../lib/ui.svelte.ts";
   import Mark from "./Mark.svelte";
@@ -14,12 +14,17 @@
   let { item }: { item: Item } = $props();
 
   const links = $derived(linksOf(item));
-  const shape = $derived(item.kind === "story" ? shapeOf(item) : null);
-  const source = $derived(item.kind === "story" ? shapeOf(item).source : item.repo);
-  /** A text post's own words, or what a release changed. */
-  const summary = $derived(
-    item.kind === "story" ? (item.text ? plain(item.text, 280) : "") : points(item.notes).slice(0, 3).join(" · "),
-  );
+  const face = $derived.by(() => {
+    if (item.kind === "story") return shapeOf(item);
+    if (item.kind === "paper") return { kind: item.kind, label: "Paper", title: item.title, source: bylineOf(item) };
+    return { kind: item.kind, label: "", title: "", source: item.repo };
+  });
+  /** A text post's own words, what a release changed, or how an abstract starts. */
+  const summary = $derived.by(() => {
+    if (item.kind === "story") return item.text ? plain(item.text, 280) : "";
+    if (item.kind === "paper") return cut(item.abstract, 280);
+    return points(item.notes).slice(0, 3).join(" · ");
+  });
   let bursts = $state.raw<{ id: number; x: number; y: number }[]>([]);
 
   const touch = doubleTap((point) => {
@@ -32,16 +37,16 @@
 <div class={["card", item.kind]} {@attach touch}>
   <div class="layout">
     <div class="main">
-      <Mark {item} kind={shape?.kind ?? "release"} {source} />
+      <Mark {item} kind={face.kind} source={face.source} />
       <p class="from">
-        {#if shape?.label}<b>{shape.label}</b>{/if}
-        <span class="origin">{source}</span>
+        {#if face.label}<b>{face.label}</b>{/if}
+        <span class="origin">{face.source}</span>
         <time datetime={new Date(item.at).toISOString()}>{ago(item.at)}</time>
       </p>
-      {#if item.kind === "story"}
-        <h2>{shape?.title}</h2>
-      {:else}
+      {#if item.kind === "release"}
         <Version release={item} />
+      {:else}
+        <h2>{face.title}</h2>
       {/if}
       {#if summary}<p class="summary">{summary}</p>{/if}
     </div>
@@ -75,7 +80,7 @@
     -webkit-user-select: none;
   }
 
-  /* Stories are light and releases dark, so the two are told apart while they move. */
+  /* Stories and papers are light and releases dark, so the two are told apart while they move. */
   .release {
     color-scheme: dark;
     --ground: var(--release-ground);

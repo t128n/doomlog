@@ -31,12 +31,25 @@ export interface Release {
   at: number;
 }
 
-export type Item = Story | Release;
+export interface Paper {
+  kind: "paper";
+  id: string;
+  /** arXiv number, such as `2612.41457`. */
+  number: string;
+  title: string;
+  /** Plain text. */
+  abstract: string;
+  authors: string[];
+  points: number;
+  at: number;
+}
+
+export type Item = Story | Release | Paper;
 
 export interface Links {
-  /** The article, or the release page. */
+  /** The article, the release page, or the paper on arXiv. */
   open: string;
-  /** Where to vote or star: the Hacker News thread, or the repository. */
+  /** Where to vote or star: the Hacker News thread, the repository, or the paper on Hugging Face. */
   source: string;
 }
 
@@ -45,15 +58,26 @@ export function linksOf(item: Item): Links {
     const thread = `https://news.ycombinator.com/item?id=${item.number}`;
     return { open: item.url ?? thread, source: thread };
   }
+  if (item.kind === "paper") {
+    return {
+      open: `https://arxiv.org/abs/${item.number}`,
+      source: `https://huggingface.co/papers/${item.number}`,
+    };
+  }
   const source = `https://github.com/${item.repo}`;
   return { open: `${source}/releases/tag/${encodeURIComponent(item.tag)}`, source };
 }
 
 export function titleOf(item: Item): string {
-  if (item.kind === "story") return item.title;
+  if (item.kind !== "release") return item.title;
   const [, name = ""] = item.repo.split("/");
   // `svelte@5.63.0` needs no "sveltejs/svelte" in front of it.
   return item.tag.includes(name) ? item.tag : `${item.repo} ${item.tag}`;
+}
+
+/** `Ada Lovelace`, or `Ada Lovelace et al.` */
+export function bylineOf({ authors }: Paper): string {
+  return authors.length > 1 ? `${authors[0]} et al.` : (authors[0] ?? "arXiv");
 }
 
 export function hostOf(url: string): string {

@@ -2,7 +2,7 @@
   "name": "doomlog",
   "private": true,
   "version": "0.1.0",
-  "description": "Doomscroll Hacker News and GitHub releases.",
+  "description": "Doomscroll Hacker News, GitHub releases and AI papers.",
   "homepage": "https://t128n.github.io/doomlog/",
   "type": "module",
   "scripts": {

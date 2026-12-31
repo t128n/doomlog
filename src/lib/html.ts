@@ -62,7 +62,8 @@ export function preview(html: string, limit = 3000): string {
     .replace(/ by @[\w-]+(\[bot\])? in\s*(?=<\/li>)/g, "");
 }
 
-function cut(text: string, limit: number): string {
+/** Shortens plain text at a word. */
+export function cut(text: string, limit: number): string {
   if (text.length <= limit) return text;
   return `${text.slice(0, limit).replace(/\s+\S*$/, "")}…`;
 }

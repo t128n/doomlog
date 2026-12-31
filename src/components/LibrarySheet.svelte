@@ -20,7 +20,7 @@
 
   function forget(): void {
     library.forgetShown();
-    refresh("all", "news", "releases");
+    refresh("all", "news", "releases", "papers");
   }
 
   let input = $state("");

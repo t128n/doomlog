@@ -1,4 +1,4 @@
-import type { Item, Release, Story } from "./item.ts";
+import type { Item, Story } from "./item.ts";
 
 /**
  * Hands out the next page, or null at the end. A rejected call has not advanced,
@@ -6,9 +6,9 @@ import type { Item, Release, Story } from "./item.ts";
  */
 export type Source<T> = () => Promise<T[] | null>;
 
-/** How long stories wait for the release that belongs between them. */
+/** How long stories wait for the items that belong between them. */
 const PATIENCE = 1500;
-/** How long failing releases are left alone. */
+/** How long a failing source is left alone. */
 const REST = 30_000;
 
 /** Collects pages, so a consumer can ask for a number of items instead. */
@@ -32,31 +32,38 @@ function buffer<T>(source: Source<T>) {
   };
 }
 
-/** Two stories, then a release. Slow or failing releases never hold up the stories. */
-export function mix(stories: Source<Story>, releases: Source<Release>): Source<Item> {
-  const news = buffer(stories);
-  const ships = buffer(releases);
+/** Holds one source next to the stories. It never fails: after an error it rests. */
+function aside(source: Source<Item>) {
+  const { items, isDrained, fill } = buffer(source);
   let restUntil = 0;
 
-  async function ship(): Promise<void> {
+  async function ready(): Promise<void> {
     if (Date.now() < restUntil) return;
     try {
-      await ships.fill(1);
+      await fill(1);
     } catch {
       restUntil = Date.now() + REST;
     }
   }
 
+  return { items, isDrained, ready };
+}
+
+/** Two stories, then one item of each other source. Slow or failing ones never hold up the stories. */
+export function mix(stories: Source<Story>, ...others: Source<Item>[]): Source<Item> {
+  const news = buffer(stories);
+  const asides = others.map(aside);
+
   return async () => {
-    const shipping = ship();
+    const filling = Promise.all(asides.map((other) => other.ready()));
     const patience = new Promise((resolve) => setTimeout(resolve, PATIENCE));
     try {
-      await Promise.all([news.fill(2), Promise.race([shipping, patience])]);
+      await Promise.all([news.fill(2), Promise.race([filling, patience])]);
     } catch (error) {
-      await shipping;
-      if (ships.items.length === 0) throw error;
+      await filling;
+      if (asides.every((other) => other.items.length === 0)) throw error;
     }
-    if (news.isDrained() && ships.isDrained()) return null;
-    return [...news.items.splice(0, 2), ...ships.items.splice(0, 1)];
+    if (news.isDrained() && asides.every((other) => other.isDrained())) return null;
+    return [...news.items.splice(0, 2), ...asides.flatMap((other) => other.items.splice(0, 1))];
   };
 }
