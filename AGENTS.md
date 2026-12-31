@@ -1,6 +1,6 @@
 # doomlog
 
-A Svelte 5 and Vite PWA that shows Hacker News stories and GitHub releases one per screen. Read [README.md](README.md) for what it does and where things live.
+A Svelte 5 and Vite PWA that shows Hacker News stories, GitHub releases and AI papers one per screen. Read [README.md](README.md) for what it does and where things live.
 
 ## Commands
 
@@ -16,7 +16,7 @@ jsdom has no layout. Check scrolling, text fitting and gestures in a real browse
 ## Rules
 
 - The colours are the neutrals of the [t128n design registry](https://github.com/t128n/design), with Geist and one radius. `#ff6600` is only for the progress bar and the save icon.
-- Stories are light cards and releases are dark ones. Under a dark system theme a release is graphite. `.release` sets `color-scheme: dark`, which turns every `light-dark()` token.
+- Stories and papers are light cards and releases are dark ones. Under a dark system theme a release is graphite. `.release` sets `color-scheme: dark`, which turns every `light-dark()` token.
 - Icons are Phosphor in its `fill` and `bold` weights, imported as `~icons/ph/<name>` (Iconify, see icones.js.org). Do not fill an outline icon with `fill="currentColor"`. That distorts it.
 - UI text is a label, not a sentence. Do not add subtitles, helper text or status badges.
 - Every string of foreign HTML goes through `clean` or `preview` in `src/lib/html.ts` before `{@html}`.

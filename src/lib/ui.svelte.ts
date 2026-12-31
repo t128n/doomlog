@@ -1,18 +1,20 @@
 import * as v from "valibot";
 import { SORTS, type Sort } from "./hn.ts";
-import type { Release, Story } from "./item.ts";
+import type { Paper, Release, Story } from "./item.ts";
 import { read } from "./storage.ts";
 
 export const TABS = [
-  { id: "all", label: "All" },
-  { id: "news", label: "Hacker News" },
-  { id: "releases", label: "Releases" },
+  { id: "all", label: "All", short: "All" },
+  { id: "news", label: "Hacker News", short: "HN" },
+  { id: "releases", label: "Releases", short: "Releases" },
+  { id: "papers", label: "Papers", short: "Papers" },
 ] as const;
 export type Tab = (typeof TABS)[number]["id"];
 
 export type Panel =
   | { kind: "thread"; story: Story }
   | { kind: "notes"; release: Release }
+  | { kind: "abstract"; paper: Paper }
   | { kind: "library" };
 
 interface Ui {

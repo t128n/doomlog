@@ -64,6 +64,7 @@ export default defineConfig({
         shortcuts: [
           { name: "Hacker News", url: `${base}#news` },
           { name: "Releases", url: `${base}#releases` },
+          { name: "Papers", url: `${base}#papers` },
         ],
       },
       workbox: {

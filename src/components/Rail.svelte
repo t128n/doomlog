@@ -47,6 +47,14 @@
       <MessageCircle width="28" height="28" />
       {count(item.comments)}
     </button>
+  {:else if item.kind === "paper"}
+    <a href={links.source} target="_blank" rel="noreferrer" aria-label={plural(item.points, "upvote")} title="Hugging Face">
+      <ArrowBigUp width="32" height="32" />
+      {count(item.points)}
+    </a>
+    <button aria-label="Abstract" title="Abstract (C)" onclick={() => (ui.panel = { kind: "abstract", paper: item })}>
+      <SquareText width="30" height="30" />
+    </button>
   {:else}
     <a
       href={links.source}

@@ -3,6 +3,7 @@
   import { onMount, tick } from "svelte";
   import { prefersReducedMotion } from "svelte/motion";
   import { MediaQuery } from "svelte/reactivity";
+  import AbstractSheet from "./components/AbstractSheet.svelte";
   import FeedView from "./components/FeedView.svelte";
   import LibrarySheet from "./components/LibrarySheet.svelte";
   import NotesSheet from "./components/NotesSheet.svelte";
@@ -54,12 +55,13 @@
 
   function onvisibilitychange(): void {
     if (document.hidden) hiddenAt = Date.now();
-    else if (!ui.panel && Date.now() - hiddenAt > STALE) refresh("all", "news", "releases");
+    else if (!ui.panel && Date.now() - hiddenAt > STALE) refresh("all", "news", "releases", "papers");
   }
 
   function openPanel(): void {
     if (item?.kind === "story") ui.panel = { kind: "thread", story: item };
     if (item?.kind === "release" && item.notes) ui.panel = { kind: "notes", release: item };
+    if (item?.kind === "paper") ui.panel = { kind: "abstract", paper: item };
   }
 
   function toggleSaved(): void {
@@ -112,8 +114,13 @@
   <h1 class="sr-only">{__APP__.name}</h1>
   <nav>
     {#each TABS as tab (tab.id)}
-      <button aria-current={ui.tab === tab.id ? "page" : undefined} onclick={() => choose(tab.id)}>
-        {tab.label}
+      <button
+        aria-label={tab.label}
+        aria-current={ui.tab === tab.id ? "page" : undefined}
+        onclick={() => choose(tab.id)}
+      >
+        <span class="long">{tab.label}</span>
+        <span class="short">{tab.short}</span>
       </button>
     {/each}
   </nav>
@@ -143,6 +150,8 @@
   <ThreadSheet story={ui.panel.story} />
 {:else if ui.panel?.kind === "notes"}
   <NotesSheet release={ui.panel.release} />
+{:else if ui.panel?.kind === "abstract"}
+  <AbstractSheet paper={ui.panel.paper} />
 {:else if ui.panel?.kind === "library"}
   <LibrarySheet />
 {/if}
@@ -168,6 +177,21 @@
   nav {
     display: flex;
     gap: 1.25rem;
+  }
+
+  .short {
+    display: none;
+  }
+
+  /* Four full labels would run into the icon on a phone. */
+  @media (max-width: 27rem) {
+    .long {
+      display: none;
+    }
+
+    .short {
+      display: inline;
+    }
   }
 
   /* On the narrowest phones the centred tabs would run into the icon. */

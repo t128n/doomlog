@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { Release, Story } from "./item.ts";
+import type { Paper, Release, Story } from "./item.ts";
 import { mix, type Source } from "./source.ts";
 
 /** Only the id matters here. */
@@ -25,6 +25,16 @@ test("two stories, then a release, until both run dry", async () => {
   expect(ids(await next())).toEqual(["s3", "s4", "r2"]);
   expect(ids(await next())).toEqual(["s5"]);
   expect(await next()).toBeNull();
+});
+
+test("a paper follows the release, and a failing source costs only its own cards", async () => {
+  const next = mix(
+    pages(items<Story>("s1", "s2", "s3", "s4")),
+    pages(items<Release>("r1", "r2")),
+    pages<Paper>(items("p1"), new Error("down")),
+  );
+  expect(ids(await next())).toEqual(["s1", "s2", "r1", "p1"]);
+  expect(ids(await next())).toEqual(["s3", "s4", "r2"]);
 });
 
 test("slow releases do not hold up stories, and turn up later", async () => {
